@@ -1,0 +1,16 @@
+# Source-only distribution. Review new extensions explicitly.
+*
+!*/
+!.gitignore
+!SKILL.md
+!agents/openai.yaml
+!requirements*.txt
+!references/**/*.md
+!references/tone-spec.schema.json
+!scripts/*.py
+!tests/*.py
+__pycache__/
+.venv/
+.cache/
+.ruff_cache/
+node_modules/

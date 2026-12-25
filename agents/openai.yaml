@@ -1,0 +1,6 @@
+interface:
+  display_name: "Tone Craft · 吉他扒音色"
+  short_description: "分析参考录音、生成跨平台吉他音色规格、搭建预设并按试弹反馈精调"
+  default_prompt: "请用 $tone-craft-skill 分析这段录音的吉他音色，区分实测和推断，给我适合当前设备的一分钟试弹方案。"
+policy:
+  allow_implicit_invocation: true

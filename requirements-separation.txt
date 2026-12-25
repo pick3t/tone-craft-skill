@@ -1,0 +1,3 @@
+# Optional separate environment. Install matching torch/torchaudio for the host first.
+# Analysis also accepts an existing local six-stem export.
+demucs>=4,<5

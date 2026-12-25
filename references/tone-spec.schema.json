@@ -1,0 +1,471 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tone Craft · Tone Spec 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "identity": {"$ref": "#/$defs/identity"},
+    "revisions": {"$ref": "#/$defs/revision"},
+    "segments": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/segment"},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/evidence"},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "spectrum": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+      },
+      "additionalProperties": {"$ref": "#/$defs/spectrum"}
+    },
+    "dynamics": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+      },
+      "additionalProperties": {"$ref": "#/$defs/dynamics"}
+    },
+    "drive": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+      },
+      "additionalProperties": {"$ref": "#/$defs/drive"}
+    },
+    "space": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+      },
+      "additionalProperties": {"$ref": "#/$defs/space"}
+    },
+    "scenes": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/scene"},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/acceptance"},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "rig_profile": {"$ref": "#/$defs/rig"},
+    "player_profile": {"$ref": "#/$defs/player"}
+  },
+  "required": ["schema_version", "identity", "revisions", "segments", "evidence", "spectrum", "dynamics", "drive", "space", "scenes", "acceptance"],
+  "$defs": {
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": ["number", "null"]},
+        "unit": {"enum": ["dB", "dBFS", "ms", "Hz", "bpm", "ratio"]},
+        "range": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "array",
+              "items": {"type": "number"},
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["value", "unit", "range", "confidence", "provenance"],
+      "if": {
+        "properties": {
+          "value": {"type": "null"}
+        }
+      },
+      "then": {
+        "properties": {
+          "confidence": {"const": 0},
+          "range": {"type": "null"}
+        }
+      }
+    },
+    "hz": {
+      "allOf": [
+        {"$ref": "#/$defs/quantity"},
+        {
+          "properties": {
+            "unit": {"const": "Hz"},
+            "value": {"minimum": 0}
+          }
+        }
+      ]
+    },
+    "ms": {
+      "allOf": [
+        {"$ref": "#/$defs/quantity"},
+        {
+          "properties": {
+            "unit": {"const": "ms"},
+            "value": {"minimum": 0}
+          }
+        }
+      ]
+    },
+    "db": {
+      "allOf": [
+        {"$ref": "#/$defs/quantity"},
+        {
+          "properties": {
+            "unit": {"const": "dB"}
+          }
+        }
+      ]
+    },
+    "dbfs": {
+      "allOf": [
+        {"$ref": "#/$defs/quantity"},
+        {
+          "properties": {
+            "unit": {"const": "dBFS"}
+          }
+        }
+      ]
+    },
+    "ratio": {
+      "allOf": [
+        {"$ref": "#/$defs/quantity"},
+        {
+          "properties": {
+            "unit": {"const": "ratio"},
+            "value": {"minimum": -1, "maximum": 1}
+          }
+        }
+      ]
+    },
+    "fraction": {
+      "allOf": [
+        {"$ref": "#/$defs/quantity"},
+        {
+          "properties": {
+            "unit": {"const": "ratio"},
+            "value": {"minimum": 0, "maximum": 1}
+          }
+        }
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "recording": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_rate_hz": {"type": "integer", "minimum": 1},
+        "analysis_rate_hz": {"type": "integer", "minimum": 1},
+        "channels": {"enum": [1, 2]},
+        "analysis_source": {"enum": ["mix", "isolated", "guitar_estimate"]},
+        "separation": {
+          "enum": [
+            "off",
+            "unavailable",
+            "no_local_model",
+            "supplied",
+            "demucs",
+            "failed",
+            "rejected",
+            "not_needed"
+          ]
+        },
+        "analyzer": {"type": "string", "minLength": 1, "pattern": "\\S"}
+      },
+      "required": [
+        "title",
+        "recording",
+        "source_sha256",
+        "source_rate_hz",
+        "analysis_rate_hz",
+        "channels",
+        "analysis_source",
+        "separation",
+        "analyzer"
+      ]
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spec_revision": {"type": "integer", "minimum": 1},
+        "build_revision": {"type": ["integer", "null"], "minimum": 1},
+        "built_from_spec_revision": {"type": ["integer", "null"], "minimum": 1},
+        "readback_revision": {"type": ["integer", "null"], "minimum": 1}
+      },
+      "required": ["spec_revision", "build_revision", "built_from_spec_revision", "readback_revision"]
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+        },
+        "role": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "start_s": {"type": "number", "minimum": 0},
+        "end_s": {"type": "number", "minimum": 0},
+        "tempo": {
+          "allOf": [
+            {"$ref": "#/$defs/quantity"},
+            {
+              "properties": {
+                "unit": {"const": "bpm"},
+                "value": {"minimum": 1}
+              }
+            }
+          ]
+        },
+        "bars": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 1},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["id", "role", "start_s", "end_s", "tempo", "provenance"]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+        },
+        "kind": {
+          "enum": [
+            "source",
+            "measurement",
+            "inference",
+            "choice",
+            "preference",
+            "document"
+          ]
+        },
+        "method": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "source_ref": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "parents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "notes": {"type": "string", "minLength": 1, "pattern": "\\S"}
+      },
+      "required": ["id", "kind", "method", "parents"]
+    },
+    "spectrum": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "f05_hz": {"$ref": "#/$defs/hz"},
+        "f95_hz": {"$ref": "#/$defs/hz"},
+        "mid_fraction": {"$ref": "#/$defs/fraction"},
+        "high_to_mid_db": {"$ref": "#/$defs/db"},
+        "low_to_mid_db": {"$ref": "#/$defs/db"}
+      },
+      "required": ["f05_hz", "f95_hz", "mid_fraction", "high_to_mid_db", "low_to_mid_db"]
+    },
+    "dynamics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rms_dbfs": {"$ref": "#/$defs/dbfs"},
+        "sample_peak_dbfs": {"$ref": "#/$defs/dbfs"},
+        "crest_db": {"$ref": "#/$defs/db"},
+        "short_crest_db": {"$ref": "#/$defs/db"},
+        "attack_body_db": {"$ref": "#/$defs/db"}
+      },
+      "required": ["rms_dbfs", "sample_peak_dbfs", "crest_db", "short_crest_db", "attack_body_db"]
+    },
+    "drive": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "harmonic_ratio_db": {"$ref": "#/$defs/db"},
+        "eligible_windows": {"type": "integer", "minimum": 0},
+        "character": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["harmonic_ratio_db", "eligible_windows", "character", "provenance"]
+    },
+    "stereo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "side_mid_db": {"$ref": "#/$defs/db"},
+        "lr_correlation": {"$ref": "#/$defs/ratio"}
+      },
+      "required": ["side_mid_db", "lr_correlation"]
+    },
+    "space": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "selected": {"$ref": "#/$defs/stereo"},
+        "mix": {"$ref": "#/$defs/stereo"},
+        "echo_ms": {"$ref": "#/$defs/ms"},
+        "echo_score": {"$ref": "#/$defs/fraction"},
+        "repeat_windows": {"type": "integer", "minimum": 0},
+        "tail_drop20_ms": {"$ref": "#/$defs/ms"},
+        "reverb_rt60_ms": {"$ref": "#/$defs/ms"},
+        "reconstruction_error_db": {"$ref": "#/$defs/db"}
+      },
+      "required": [
+        "selected",
+        "mix",
+        "echo_ms",
+        "echo_score",
+        "repeat_windows",
+        "tail_drop20_ms",
+        "reverb_rt60_ms",
+        "reconstruction_error_db"
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "intent": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "level_delta_db": {"$ref": "#/$defs/db"},
+        "first_echo_ms": {"$ref": "#/$defs/ms"},
+        "return_db": {"$ref": "#/$defs/db"},
+        "trails": {"enum": ["preserve", "cut", "unknown"]},
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["id", "segments", "intent", "level_delta_db", "first_echo_ms", "return_db", "trails", "provenance"]
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "segment": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+        },
+        "check": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "priority": {"enum": ["must", "prefer"]},
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["segment", "check", "priority", "provenance"]
+    },
+    "rig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "monitor": {"enum": ["frfr", "headphones", "direct", "power_amp_cab", "amp_front", "unknown"]},
+        "pickup": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "channels": {"enum": [1, 2]},
+        "input_peak_dbfs": {"$ref": "#/$defs/dbfs"},
+        "cabinet": {"enum": ["physical", "simulated", "unknown"]}
+      },
+      "required": ["monitor", "channels"]
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preferences": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["preferences", "provenance"]
+    }
+  }
+}
