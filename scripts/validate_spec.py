@@ -236,6 +236,7 @@ def audit_tree(folder):
             continue
         allowed = rel.as_posix() in (
             ".gitignore",
+            "README.md",
             "SKILL.md",
             "agents/openai.yaml",
             "requirements.txt",

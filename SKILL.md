@@ -92,7 +92,7 @@ python3 -B scripts/finalize.py Song.tone.json --manifest ../job.json --dry-run
 - [可选六轨依赖](requirements-separation.txt) 独立安装。仅真机模式需要目标平台已授权的 MCP/SDK。
 - 校验用 `python3 -B -m unittest discover -s tests -v`、skill-creator 的 quick_validate.py、
   `python3 -B scripts/validate_spec.py --scan-tree .`。只用合成夹具，默认离线，不连硬件。
-- 本地修改本 Skill 验证通过后，立即在其独立 main 分支 commit 并 push 到私有仓 `pick3t/tone-craft-skill`。
-  同步前复核 origin、私有性和暂存差异，仅提交审过的通用源码、测试和文档。同步后对比远端 main 与 HEAD。
+- 维护本 Skill 自身源码时，本地修改验证通过后在其独立 main 分支 commit 并 push 同步远端仓库。
+  同步前复核 origin、暂存差异与脱敏扫描，仅提交审过的通用源码、测试和文档。同步后对比远端 main 与 HEAD。
   禁止提交音频、模型、预设清单、用户资料、路径、设备标识和凭据。权限异常或冲突保留本地，禁止强推。
 - 普通扒音色与调音任务不修改或发布技能仓。
