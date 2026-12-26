@@ -196,11 +196,16 @@ class SpecTests(unittest.TestCase):
                 "default_prompt"
             ],
         )
+        versions = {
+            "0.6.0-patchbay-pid.md": ["0.6.0", "0.6.1"],
+            "windows-wsl2-network.md": ["0.6.0"],
+        }
         records = list((ROOT / "references/troubleshooting/qc-mcp").glob("*.md"))
-        self.assertEqual(len(records), 2)
+        self.assertEqual({f.name for f in records}, set(versions))
         for f in records:
             record = yaml.safe_load(f.read_text().split("---", 2)[1])
-            self.assertEqual(record["observed_versions"], ["0.6.0"])
+            self.assertEqual(record["observed_versions"], versions[f.name])
+            self.assertIsNone(record["fixed_in"])
             self.assertEqual(record["status"], "historical")
             self.assertTrue(record["requires_symptom_match"])
             self.assertEqual(record["default_action"], "diagnose_only")

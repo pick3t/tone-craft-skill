@@ -3,7 +3,7 @@ name: tone-craft-skill
 description: >-
   Analyze guitar tones from reference recordings, design a portable Tone Spec, map it to a rig,
   and refine settings from playing feedback. 用于扒吉他音色、单曲吉他分轨与声学测量、仿乐手音色、
-  Quad Cortex 预设搭建、真实单块及软件效果器手工参数表、音量湿度过载精调和相关连接排查。
+  Quad Cortex 预设搭建、真实单块及软件效果器手工参数表、监听修正（边弹边看表头调响度和底噪）、湿度和过载精调、连接排查。
   For transcription, score editing, or fretboard lessons, use a score or teaching workflow.
 ---
 
@@ -23,6 +23,7 @@ description: >-
 | 真机 QC | [Quad Cortex](references/adapters/quad-cortex.md) | 授权范围内的搭建与回读 |
 | 单块、未知插件或缺接口 | [手工搭建](references/adapters/manual.md) | 带单位的旋钮表与替代方案 |
 | 插琴反馈 | [试弹验收](references/audition.md) | 最小改动、等响复测、修订号 |
+| 监听修正 / 实时表头校准（「进入监听校准」「看着我的演奏调响度和底噪」） | [监听修正](references/audition.md)，QC 加读[表头边界](references/adapters/quad-cortex.md) | 分段实测与前后对比，缺表头改用试弹或录音 |
 | 遇到连接异常 | [诊断索引](references/troubleshooting/index.md) | 只读复现、版本适用性、停止条件 |
 
 ## 1 · 分析
@@ -50,7 +51,7 @@ python3 -B scripts/validate_spec.py Song.tone.json
 1. 先确认拾音器、输入、监听终点和单/双声道。缺信息则给明确标注假设的手工方案。
 2. 核对型号、软件版本、实际模型库与能力，再选硬件写入、已验证格式导出或手工指南。
 3. 先搭单一干声通路，检查增益与输出，再加湿声并等响比较。成品应能听到目标过载与回声。
-4. 先把监听音量收低。用户反馈偏小，先查输出路径、各级衰减和推力，再调末端补偿。
+4. 先把监听音量收低。反馈太轻或底噪大时主动提示可说「进入监听校准」。先查通路、输入门和各级衰减。
 5. 每轮只动一到两个主要变量。回读当前值再改，保留用户手调。记下实际差异和复测乐句。
 6. 音色目标变更递增 spec_revision。实际搭建递增 build_revision 并绑定当前规格。
    每次改动清空过期回读。新回读验证后将 readback_revision 设为对应 build_revision。

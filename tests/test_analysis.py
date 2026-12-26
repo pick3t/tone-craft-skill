@@ -43,6 +43,19 @@ class AudioTests(unittest.TestCase):
         self.assertLess(y["echo_ms"]["confidence"], 0.5)
         self.assertIsNone(y["reverb_rt60_ms"]["value"])
 
+    def test_short_repeated_attack_stays_a_candidate(self):
+        # An attenuated second attack could be a repeat or a short delay.
+        windows = np.zeros((2, SR))
+        width, lag = SR // 50, round(0.080 * SR)
+        attacks = self.rng.normal(0, 0.05, (2, width))
+        windows[:, :width] = attacks
+        windows[:, lag : lag + width] = 0.5 * attacks
+        result = spec(wav(self.path, windows.ravel()))
+        candidate = result["space"]["target"]["echo_ms"]
+        self.assertAlmostEqual(candidate["value"], 80, delta=0.05)
+        self.assertLess(candidate["confidence"], 0.5)
+        self.assertIsNone(result["scenes"][0]["first_echo_ms"]["value"])
+
     def test_one_phrase_is_not_replication(self):
         x = self.rng.normal(0, 0.05, SR * 8)
         x[SR // 5 : 4 * SR] += 0.5 * x[: 4 * SR - SR // 5].copy()
